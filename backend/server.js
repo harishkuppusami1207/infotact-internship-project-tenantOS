@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const extractSubdomain= require("./middleware/subdomain.middleware")
 const authRoutes = require("./routes/auth.routes")
+const dashboardRoutes = require("./routes/dashboard.routes")
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(extractSubdomain);
 
 //routes
 app.use("/api/auth",authRoutes)
+app.use("/api/dashboard",dashboardRoutes)
 
 // Test route
 app.get("/", (req, res) => {
