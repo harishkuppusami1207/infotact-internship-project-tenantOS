@@ -3,7 +3,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-const extractSubdomain= require("./middlewares/subdomain.middleware")
+const extractSubdomain= require("./middleware/subdomain.middleware")
+const authRoutes = require("./routes/auth.routes")
 
 const app = express();
 
@@ -11,6 +12,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(extractSubdomain);
+
+//routes
+app.use("/api/auth",authRoutes)
 
 // Test route
 app.get("/", (req, res) => {
