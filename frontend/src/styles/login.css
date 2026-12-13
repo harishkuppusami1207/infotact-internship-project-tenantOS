@@ -1,0 +1,36 @@
+.login-page { position: relative; min-height: 100vh; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 24px; }
+
+/* decorations: blue dots (top-left) and teal ring (bottom-right) */
+.login-dots { position: absolute; top: 0; left: 0; width: 170px; height: 130px; }
+.login-ring { position: absolute; right: -120px; bottom: -120px; width: 240px; height: 240px; border-radius: 50%; border: 42px solid #b9e8e4; }
+
+.login-box { position: relative; width: 100%; max-width: 360px; text-align: center; }
+.login-box .logo { justify-content: center; }
+.login-title { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 36px; margin: 44px 0 10px; color: #0f172a; }
+.login-sub { font-size: 13px; color: #222; margin-bottom: 30px; }
+
+.login-form { text-align: left; }
+.login-form label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 6px; }
+.field { margin-bottom: 18px; }
+.field input { width: 100%; height: 42px; padding: 0 12px; font-size: 13px; border: 1px solid #d6dae3; border-radius: 4px; background: #fff; color: #0f172a; }
+.field input::placeholder { color: #a6adbb; }
+.field input:focus { outline: 2px solid #2563eb33; border-color: #2563eb; }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 40px; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 6px; cursor: pointer; color: #8a93a6; display: flex; }
+
+.login-btn { width: 100%; height: 42px; margin-top: 4px; border: 0; border-radius: 4px; background: #2563eb; color: #fff; font-size: 13px; cursor: pointer; }
+.login-btn:hover { background: #1e55d3; }
+.login-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.login-error { color: #b00020; font-size: 12px; margin: -6px 0 12px; }
+
+.login-links { display: flex; justify-content: space-between; font-size: 11px; margin-top: 22px; color: #333; }
+.login-links a { color: #2563eb; text-decoration: underline; cursor: default; }
+
+.demo-box { margin-top: 28px; padding: 10px 12px; background: #f6f8fc; border: 1px dashed #b8c2d6; border-radius: 6px; font-size: 12px; color: #44506a; line-height: 1.6; text-align: left; }
+
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.logo-mark { display: inline-flex; align-items: center; justify-content: center; background: #2563eb; color: #fff; border-radius: 6px; }
+.logo-text { font-size: 16px; color: #0f172a; }
