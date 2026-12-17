@@ -10,7 +10,7 @@ router.post("/login", (req, res) => {
   if ((!email && !username) || !password) {
     return res.status(400).json({
       success: false,
-      message: "Email/Username and password are required"
+      message: "Email/Username and password are"
     });
   }
 
