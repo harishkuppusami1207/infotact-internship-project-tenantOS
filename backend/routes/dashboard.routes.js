@@ -10,6 +10,8 @@ router.get("/overview", (req, res) => {
     data: {
       totalEmployees: 0,
       totalProjects: 0,
+            pendingTasks: 0
+
     }
   });
 });
