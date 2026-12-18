@@ -1,45 +1,40 @@
-TenantOS – Database Documentation
+# TenantOS database
 
-1. Database
+MongoDB, **one database per company** plus one master database.
 
-- Name: tenant_master
-- Tool: MongoDB
+```
+tenant_master            (who the companies are)
+  companies              { companyName, subdomain (unique), databaseName (unique),
+                           status: active|inactive|suspended,
+                           branding: { primaryColor "#rrggbb", logoUrl, tagline } }
 
-2. Collection
+tenant_abc / tenant_xyz  (one per company, never shared)
+  users                  { name, email (unique), role: admin|manager|viewer,
+                           passwordHash (bcrypt), status: active|disabled, createdAt }
+  projects               { name, status: planning|active|completed|on_hold,
+                           progress 0-100, owner, dueDate }
+  tasks                  { title, status: todo|in_progress|done,
+                           priority: low|medium|high, assignee, dueDate }
+  activities             { message, userName, createdAt }
+```
 
-- Name: companies
+## Load the demo data
 
-3. Company Details
+Easiest (Node, no extra tools):
 
-Field| Description
-companyName| Company name
-subdomain| Unique subdomain
-databaseName| Tenant database name
-status| Company status
+```bash
+cd backend
+npm install
+npm run seed
+```
 
-4. Sample Records
+Or with mongosh: `database/seed.js` then `database/seed-tenant-data.js`, and
+`database/verify-tenant-data.js` to check that no data crosses between companies.
 
-Company 1
+Demo logins (password `Password@123`):
+`admin@abc.com`, `manager@abc.com`, `viewer@abc.com`, and the same three for `xyz.com`.
 
-- ABC Technologies
-- Subdomain: abc
-- Database: tenant_abc
-
-Company 2
-
-- XYZ Technologies
-- Subdomain: xyz
-- Database: tenant_xyz
-
-5. Completed Database Operations
-
-1. Created Master Database.
-2. Created companies collection.
-3. Inserted company records.
-4. Searched companies by subdomain.
-5. Created unique subdomain index.
-6. Tested duplicate subdomain prevention.
-
-6. Integration
-
-The backend developer will later connect the backend to this Master Database to identify companies using their subdomains.
+## Adding another company
+1. Insert a document in `tenant_master.companies` (subdomain `acme`, databaseName `tenant_acme`, branding).
+2. Create its users (at least one admin) in `tenant_acme.users`.
+3. Open `http://acme.localhost:5173`. The database is created on first write.
