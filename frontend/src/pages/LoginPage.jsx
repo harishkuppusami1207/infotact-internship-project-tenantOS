@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useBranding } from "../context/BrandingContext";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import "../styles/login.css";
@@ -13,6 +14,7 @@ const ERROR_TEXT = {
 
 export default function LoginPage({ tenant }) {
   const { user, login } = useAuth();
+  const { tagline } = useBranding();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -40,12 +42,12 @@ export default function LoginPage({ tenant }) {
     <div className="login-page">
       {/* blue dots, top-left */}
       <svg className="login-dots" viewBox="0 0 170 130" aria-hidden="true">
-        <circle cx="128" cy="4" r="7" fill="#2563eb" />
-        <circle cx="123" cy="32" r="7" fill="#2563eb" />
-        <circle cx="110" cy="58" r="7" fill="#2563eb" />
-        <circle cx="90" cy="78" r="7" fill="#2563eb" />
-        <circle cx="64" cy="91" r="7" fill="#2563eb" />
-        <circle cx="36" cy="95" r="6" fill="#2563eb" />
+        <circle cx="128" cy="4" r="7" fill="var(--primary, #2563eb)" />
+        <circle cx="123" cy="32" r="7" fill="var(--primary, #2563eb)" />
+        <circle cx="110" cy="58" r="7" fill="var(--primary, #2563eb)" />
+        <circle cx="90" cy="78" r="7" fill="var(--primary, #2563eb)" />
+        <circle cx="64" cy="91" r="7" fill="var(--primary, #2563eb)" />
+        <circle cx="36" cy="95" r="6" fill="var(--primary, #2563eb)" />
       </svg>
       {/* teal ring, bottom-right */}
       <div className="login-ring" aria-hidden="true" />
@@ -53,6 +55,7 @@ export default function LoginPage({ tenant }) {
       <div className="login-box">
         <Logo />
         <h1 className="login-title">Welcome Back</h1>
+        {tagline && <p className="login-sub">{tagline}</p>}
         <p className="login-sub">Sign in with your {tenant.companyName} email and password</p>
 
         <form className="login-form" onSubmit={handleSubmit}>

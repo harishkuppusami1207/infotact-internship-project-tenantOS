@@ -39,6 +39,7 @@ export default async function resolveTenant(req, res, next) {
       companyName: company.companyName,
       subdomain: company.subdomain,
       databaseName: company.databaseName,
+      branding: company.branding || {},
       dbUri: buildTenantDbUri(company.databaseName),
     };
 

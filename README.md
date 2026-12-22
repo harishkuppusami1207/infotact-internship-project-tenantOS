@@ -1,82 +1,52 @@
-# TenantOS: Week 1 (Tenant Resolution) + Login and Dashboard
+# TenantOS: multi-tenant SaaS (Week 1 + Week 2, integrated)
 
-```
-tenantos/
-├── database/    seed.js, seed-tenant-data.js, test-queries.js, verify-tenant-data.js
-├── backend/     Node + Express API (tenant resolve, login, dashboard)
-├── frontend/    React + React Router (company login, protected dashboard)
-└── docs/        TEST_REPORT.md, TEST_REPORT_LOGIN_DASHBOARD.md
-```
+## You need
+Node.js 18 or newer, and MongoDB running on this computer (port 27017).
 
-## Requirements
-Node.js 18+, MongoDB running locally, mongosh, Chrome/Edge/Firefox.
-
-## Run order (3 terminals, from the tenantos folder)
-
-1. Database (run in this order; seed-tenant-data.js needs seed.js first):
-   ```bash
-   mongosh "mongodb://127.0.0.1:27017" --file database/seed.js
-   mongosh "mongodb://127.0.0.1:27017" --file database/seed-tenant-data.js
-   mongosh "mongodb://127.0.0.1:27017" --file database/verify-tenant-data.js
-   mongosh "mongodb://127.0.0.1:27017" --file database/test-queries.js
-   ```
-2. Backend:
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-3. Frontend:
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-## Pages (frontend)
-| Path | Page |
-|---|---|
-| /login | Company login (Welcome Back) |
-| /dashboard | Overview: duties, project progress, current project, tasks donut, team, schedule, activity |
-| /projects | Project cards with status filter tabs |
-| /employees | Employee table with search |
-
-Sidebar items Schedule, Document, Profile, Setting and Support are placeholders for later weeks.
-
-## Demo accounts (temporary data). Password for all: Password@123
-| Company | Admin | Manager | Viewer |
-|---|---|---|---|
-| ABC Technologies (http://abc.localhost:5173) | admin@abc.com | manager@abc.com | viewer@abc.com |
-| XYZ Technologies (http://xyz.localhost:5173) | admin@xyz.com | manager@xyz.com | viewer@xyz.com |
-
-Each company's users, projects, tasks and activity live in its own database
-(`tenant_abc`, `tenant_xyz`). The master database `tenant_master` only holds the company list.
-
-## API (all need the company subdomain in the host, e.g. abc.localhost:5000)
-| Method | Path | Needs token | Purpose |
-|---|---|---|---|
-| GET | /api/health | no | Server check |
-| GET | /api/tenant/resolve | no | Find the company from the subdomain |
-| POST | /api/auth/login | no | `{email, password}` -> token + user |
-| GET | /api/auth/me | yes | Check a saved token |
-| GET | /api/dashboard | yes | Dashboard data for that company |
-| GET | /api/employees | yes | List of that company's employees |
-| GET | /api/projects | yes | List of that company's projects |
-
-## Quick API check
+## Run it (2 terminals)
 ```bash
-curl -s -X POST -H "Host: abc.localhost:5000" -H "Content-Type: application/json" \
-  -d '{"email":"admin@abc.com","password":"Password@123"}' http://127.0.0.1:5000/api/auth/login
+cd backend
+cp .env.example .env      # Windows: copy .env.example .env
+# open .env and set JWT_SECRET (the file shows how to make one)
+npm install
+npm run seed              # adds missing demo data; never deletes or overwrites
+npm run dev
 ```
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://abc.localhost:5173 and http://xyz.localhost:5173 (Chrome or Edge).
 
-## If abc.localhost does not open
-Add to your hosts file: `127.0.0.1 abc.tenantos.local` and `127.0.0.1 xyz.tenantos.local`,
-then set `BASE_DOMAIN=tenantos.local` in backend/.env and `VITE_BASE_DOMAIN=tenantos.local`
-in frontend/.env, and add `server: { allowedHosts: [".tenantos.local"] }` to frontend/vite.config.js.
-You must also change the seed hosts in the landing page links if you use another domain.
+Password for all accounts: `Password@123`
+Accounts: `admin@`, `manager@`, `viewer@` followed by `abc.com` or `xyz.com`.
 
-## Notes
-- The demo accounts box on the login page only appears in `npm run dev`, not in a production build.
-- Tokens are kept in localStorage for this demo. A later improvement is an httpOnly cookie.
-- Roles (admin/manager/viewer) are shown but not enforced yet. Permissions come in Week 3 (RBAC).
-- Change JWT_SECRET in backend/.env before any real use.
+## Test it
+```bash
+cd backend
+npm test
+```
+Needs MongoDB only (the servers can be off). It uses separate test databases and deletes them afterwards.
+
+## Manual browser checks
+| Check | Expected |
+|---|---|
+| Open both company addresses | ABC is teal with "A" logo, XYZ is orange with "X" logo |
+| Admin > Setting > change colour > Save | Only that company changes |
+| Log in as viewer | No add, edit or delete buttons; employee emails hidden |
+| Log in as manager | Manages projects, tasks and viewer accounts; no Setting page |
+| Use admin@abc.com on the XYZ page | "Invalid email or password." |
+| Open http://nobody.localhost:5173 | "Company not found" |
+
+## Roles
+| Action | Admin | Manager | Viewer |
+|---|---|---|---|
+| View dashboard, projects, tasks, employee names | yes | yes | yes |
+| See employee email, status, join date | yes | yes | no |
+| Add, edit, delete projects and tasks | yes | yes | no |
+| Add and edit employees | all | viewer accounts | no |
+| Delete employees, assign roles, company settings | yes | no | no |
+
+Full review, test results, limitations and Git steps: `docs/INTEGRATION_REPORT.md`.
+`_archive/` holds files the app does not use. See its README.

@@ -1,0 +1,16 @@
+.settings { max-width: 460px; }
+.mfield { display: block; margin: 14px 0; font-size: 12px; font-weight: 600; }
+.mfield > span { display: block; margin-bottom: 6px; }
+.mfield input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.color-row { display: flex; gap: 8px; }
+.preview { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 12px; }
+.btn { display: inline-block; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; }
+.btn-primary { background: var(--primary); color: var(--primary-contrast, #fff); cursor: pointer; }
+.form-ok { color: #12a150; font-size: 12px; }
+.mfield input:not([type="color"]), .mfield select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
+.modal-back { position: fixed; inset: 0; z-index: 20; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { width: 100%; max-width: 380px; max-height: 100%; overflow: auto; }
+.modal-actions, .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.row-actions { margin-top: 8px; }
+.link-btn { background: none; border: 0; color: var(--primary); cursor: pointer; font-size: 12px; padding: 4px; }
+.link-btn.danger { color: #c62828; }

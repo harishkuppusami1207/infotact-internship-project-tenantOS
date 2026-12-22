@@ -9,7 +9,7 @@
 .sidebar nav { flex: 1; }
 .sidebar hr { border: 0; border-top: 1px solid var(--border); margin: 14px 4px; }
 .nav-item { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; margin-bottom: 4px; border-radius: 8px; font-size: 13px; color: #5b6070; cursor: default; }
-.nav-item.active { background: var(--primary); color: #fff; }
+.nav-item.active { background: var(--primary); color: var(--primary-contrast, #fff); }
 .nav-item[aria-disabled="true"] { opacity: .85; }
 .nav-item.logout { width: 100%; border: 0; background: none; color: #e5383b; cursor: pointer; font-family: inherit; text-align: left; }
 .nav-item.logout:hover { background: #fdecec; }

@@ -14,7 +14,10 @@ print("--- unknown (expected null) ---");
 printjson(master.companies.findOne({ subdomain: "unknown" }));
 
 print("--- duplicate insert (expected E11000 error) ---");
-try {
+// Only try when the unique index exists, so a fake company can never be saved
+if (!master.companies.getIndexes().some((i) => i.unique && i.key.subdomain)) {
+  print("FAIL: no unique index on subdomain. Run database/seed.js first.");
+} else try {
   master.companies.insertOne({ companyName: "Fake ABC", subdomain: "abc", databaseName: "tenant_fake", status: "active" });
   print("FAIL: duplicate was accepted!");
 } catch (e) {

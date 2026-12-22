@@ -19,7 +19,7 @@ curl -s -X POST -H "Host: abc.localhost:5000" -H "Content-Type: application/json
 
 | ID | Test | How | Expected result | Actual result | Pass/Fail |
 |---|---|---|---|---|---|
-| DBL-01 | Demo data loads | `mongosh ... --file database/seed-tenant-data.js` | abc: users=3, projects=4, tasks=8, activities=6; xyz: users=3, projects=3, tasks=6, activities=4 | | |
+| DBL-01 | Demo data loads | `npm run seed` (in backend) | abc: users=3, projects=4, tasks=8, activities=6; xyz: users=3, projects=3, tasks=6, activities=4 | | |
 | DBL-02 | Data stays separate | `mongosh ... --file database/verify-tenant-data.js` | Last line: `PASS: admin@abc.com is not in tenant_xyz` | | |
 | DBL-03 | Passwords are hashed | `db.users.findOne()` in tenant_abc | `passwordHash` starts with `$2a$`, no plain password | | |
 | DBL-04 | Unique email | Insert a second `admin@abc.com` in tenant_abc | E11000 duplicate key error | | |

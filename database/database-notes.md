@@ -28,8 +28,7 @@ npm install
 npm run seed
 ```
 
-Or with mongosh: `database/seed.js` then `database/seed-tenant-data.js`, and
-`database/verify-tenant-data.js` to check that no data crosses between companies.
+To check that no data crosses between companies, run `database/verify-tenant-data.js` with mongosh.
 
 Demo logins (password `Password@123`):
 `admin@abc.com`, `manager@abc.com`, `viewer@abc.com`, and the same three for `xyz.com`.

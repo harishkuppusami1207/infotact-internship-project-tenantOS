@@ -41,3 +41,5 @@ body {
 .primary-heading {
   color: var(--primary-color);
 }
+
+.card { max-width: 420px; margin: 80px auto; padding: 24px; background: #fff; border: 1px solid #e6e8ef; border-radius: 12px; }

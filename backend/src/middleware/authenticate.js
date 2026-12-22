@@ -1,8 +1,9 @@
 import jwt from "jsonwebtoken";
+import { getTenantModels } from "../db/tenantConnection.js";
 
 // Must run AFTER resolveTenant, because it compares the token's tenant
 // with the tenant of the subdomain the request came in on.
-export default function authenticate(req, res, next) {
+export default async function authenticate(req, res, next) {
   const [scheme, token] = (req.headers.authorization || "").split(" ");
 
   if (scheme !== "Bearer" || !token) {
@@ -26,6 +27,16 @@ export default function authenticate(req, res, next) {
     });
   }
 
-  req.auth = { userId: payload.sub, role: payload.role, tenant: payload.tenant };
-  next();
+  // Read the user each time, so disabling, deleting or demoting takes effect at once
+  try {
+    const { User } = getTenantModels(req.tenant.databaseName);
+    const user = await User.findById(payload.sub).select("role status name").lean();
+    if (!user || user.status !== "active") {
+      return res.status(401).json({ success: false, code: "INVALID_TOKEN", message: "This account is no longer active." });
+    }
+    req.auth = { userId: payload.sub, role: user.role, name: user.name, tenant: payload.tenant };
+    next();
+  } catch (err) {
+    next(err);
+  }
 }

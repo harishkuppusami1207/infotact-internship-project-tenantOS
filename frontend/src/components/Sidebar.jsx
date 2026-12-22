@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import Icon from "./Icon";
 import Logo from "./Logo";
+import { useAuth } from "../context/AuthContext";
+import { can } from "../utils/permissions";
 
 // Items with "to" are real pages. Items without it are placeholders for later weeks.
 const MAIN = [
@@ -34,13 +36,17 @@ function Item({ item }) {
 }
 
 export default function Sidebar({ onLogout }) {
+  const { user } = useAuth();
+  const other = OTHER.map((i) =>
+    i.label === "Setting" && can(user?.role, "settings.manage") ? { ...i, to: "/settings" } : i
+  );
   return (
     <aside className="sidebar">
       <div className="sidebar-logo"><Logo /></div>
       <nav>
         {MAIN.map((i) => <Item key={i.label} item={i} />)}
         <hr />
-        {OTHER.map((i) => <Item key={i.label} item={i} />)}
+        {other.map((i) => <Item key={i.label} item={i} />)}
       </nav>
       <button className="nav-item logout" onClick={onLogout}>
         <Icon name="logout" size={17} />

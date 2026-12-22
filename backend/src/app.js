@@ -5,6 +5,7 @@ import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import employeeRoutes from "./routes/employeeRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
 
 const app = express();
 const BASE = process.env.BASE_DOMAIN || "localhost";
@@ -33,6 +34,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api/tasks", taskRoutes);
 
 // Unknown routes
 app.use((req, res) => {
@@ -46,6 +48,12 @@ app.use((err, req, res, next) => {
   }
   if (err.message === "Not allowed by CORS") {
     return res.status(403).json({ success: false, code: "CORS_NOT_ALLOWED", message: "Origin not allowed." });
+  }
+  if (err.status === 400 || err.name === "ValidationError" || err.name === "CastError") {
+    return res.status(400).json({ success: false, code: "INVALID_INPUT", message: "Please check the values you entered." });
+  }
+  if (err.code === 11000) {
+    return res.status(409).json({ success: false, code: "DUPLICATE", message: "That record already exists." });
   }
   console.error(err);
   res.status(500).json({ success: false, code: "SERVER_ERROR", message: "Something went wrong." });

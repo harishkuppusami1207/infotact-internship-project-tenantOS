@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { getDashboard } from "../api/dashboardApi";
+import useDashboard from "../hooks/usedashboard";
+import useEditors from "../hooks/useEditors";
+import { can } from "../utils/permissions";
 import AppLayout from "../components/AppLayout";
 import Icon from "../components/Icon";
 import Avatar from "../components/Avatar";
 import ProjectBarChart from "../components/ProjectBarChart";
 import TaskDonut from "../components/TaskDonut";
+import { taskStatusOptions } from "../components/forms";
 import "../styles/dashboard.css";
+import "../styles/app.css";
 
 const cap = (s = "") => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtDate = (d) =>
@@ -19,28 +22,11 @@ const PROJECT_STATUS = { planning: "Planning", active: "On progress", completed:
 const TASK_STATUS = { todo: "To do", in_progress: "In progress", done: "Done" };
 
 export default function DashboardPage({ tenant }) {
-  const { token, logout } = useAuth();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    getDashboard(token)
-      .then((d) => {
-        if (!cancelled) setData(d);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        if (err.status === 401 || err.status === 403) {
-          logout(); // token expired or not for this company
-          return;
-        }
-        setError(err);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token, logout]);
+  const { user } = useAuth();
+  const { data, error, reload } = useDashboard();
+  const { newProject, newTask, patchTask, actionError, modal } = useEditors(data, reload);
+  const canProjects = can(user?.role, "projects.manage");
+  const canTasks = can(user?.role, "tasks.assign");
 
   const pill = data ? (
     <span className="pill-msg">
@@ -51,6 +37,7 @@ export default function DashboardPage({ tenant }) {
   const shell = (content) => (
     <AppLayout title={`${tenant.companyName} Overview`} headerExtra={pill}>
       {content}
+      {modal}
     </AppLayout>
   );
 
@@ -168,6 +155,11 @@ export default function DashboardPage({ tenant }) {
       <section className="panel area-schedule">
         <h2>Task Schedule</h2>
         <p className="muted">Upcoming open tasks for your team</p>
+        <div className="row-actions">
+          {canProjects && <button className="btn btn-primary" onClick={newProject}>New project</button>}
+          {canTasks && <button className="btn btn-primary" onClick={newTask}>New task</button>}
+        </div>
+        {actionError && <p className="form-error" role="alert">{actionError}</p>}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -180,7 +172,13 @@ export default function DashboardPage({ tenant }) {
                   <td>{t.title}</td>
                   <td>{fmtShort(t.dueDate)}</td>
                   <td><span className={`chip-outline pr-${t.priority}`}>{cap(t.priority)}</span></td>
-                  <td>{TASK_STATUS[t.status]}</td>
+                  <td>
+                    {canTasks ? (
+                      <select aria-label={`Status of ${t.title}`} value={t.status} onChange={(e) => patchTask(t.id, { status: e.target.value })}>
+                        {taskStatusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                    ) : TASK_STATUS[t.status]}
+                  </td>
                 </tr>
               ))}
             </tbody>

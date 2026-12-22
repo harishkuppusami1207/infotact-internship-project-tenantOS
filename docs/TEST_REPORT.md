@@ -6,7 +6,7 @@ Fill in "Actual result" and "Pass/Fail" while testing. Do not pre-fill them.
 
 | ID | Test | How | Expected result | Actual result | Pass/Fail |
 |---|---|---|---|---|---|
-| DB-01 | Unique index exists | `db.companies.getIndexes()` | Shows `unique_subdomain` | | |
+| DB-01 | Unique index exists | `db.companies.getIndexes()` | Shows a unique index on `subdomain` | | |
 | DB-02 | Find abc | `findOne({subdomain:"abc"})` | ABC Technologies, `tenant_abc` | | |
 | DB-03 | Find xyz | `findOne({subdomain:"xyz"})` | XYZ Technologies, `tenant_xyz` | | |
 | DB-04 | Duplicate blocked | Insert second `abc` | E11000 error | | |
@@ -20,8 +20,8 @@ Fill in "Actual result" and "Pass/Fail" while testing. Do not pre-fill them.
 | API-08 | Unknown route | `/api/nothing` | 404 `ROUTE_NOT_FOUND` | | |
 | API-09 | Response is safe | Read ABC response | No `databaseName` or `dbUri` shown | | |
 | API-10 | Inactive company | Set xyz inactive, call API | 403 `TENANT_INACTIVE` | | |
-| UI-01 | ABC login | Open http://abc.localhost:5173 | "Login to ABC Technologies" | | |
-| UI-02 | XYZ login | Open http://xyz.localhost:5173 | "Login to XYZ Technologies" | | |
+| UI-01 | ABC login | Open http://abc.localhost:5173 | "Sign in with your ABC Technologies email..." | | |
+| UI-02 | XYZ login | Open http://xyz.localhost:5173 | "Sign in with your XYZ Technologies email..." | | |
 | UI-03 | Unknown company | Open http://nobody.localhost:5173 | "Company not found" screen | | |
 | UI-04 | No subdomain | Open http://localhost:5173 | Landing page with links | | |
 | UI-05 | Path redirect | Open http://abc.localhost:5173/anything | Redirects to /login (ABC) | | |
