@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import app from "./src/app.js";
 import connectMasterDb from "./src/config/db.js";
@@ -9,7 +10,9 @@ async function start() {
     console.error("JWT_SECRET is missing or too short. Set it in backend/.env");
     process.exit(1);
   }
+
   await connectMasterDb();
+
   app.listen(PORT, () => console.log(`API running on port ${PORT}`));
 }
 
