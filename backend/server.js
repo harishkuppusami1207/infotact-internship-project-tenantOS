@@ -9,7 +9,7 @@ const tenantMiddleware = require("./middleware/tenant.middleware");
 const authRoutes = require("./routes/auth.routes");
 const dashboardRoutes = require("./routes/dashboard.routes")
 const tenantRoutes = require("./routes/tenant.routes");
-
+const projectRoutes = require("./routes/project.routes");
 
 
 const { connectMaster, closeAllConnections } = require("./config/tenantDB");
@@ -35,6 +35,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", tenantMiddleware, authRoutes);
 app.use("/api/dashboard", tenantMiddleware, dashboardRoutes);
 app.use("/api/tenant",tenantMiddleware, tenantRoutes); // Tenant routes (branding, etc.)
+app.use("/api/projects", tenantMiddleware, projectRoutes); // Project routes
 
 
 // Start server only after Master DB connects

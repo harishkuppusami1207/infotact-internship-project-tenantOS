@@ -3,23 +3,15 @@ const express = require("express");
 
 const router = express.Router();
 
-// Login API
-router.post("/login", (req, res) => {
-  const { email, username, password } = req.body;
+const {
+  register,
+  login
+} = require("../controllers/auth.controller");
 
-  if ((!email && !username) || !password) {
-    return res.status(400).json({
-      success: false,
-      message: "Email/Username and password are required"
-    });
-  }
+// User Registration API
+router.post("/register", register);
 
-  res.status(200).json({
-    success: true,
-    message: "Login API is working"
-
-  });
-});
+// User Login API
+router.post("/login", login);
 
 module.exports = router;
-
