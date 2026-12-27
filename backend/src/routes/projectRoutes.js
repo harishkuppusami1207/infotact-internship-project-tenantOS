@@ -1,11 +1,12 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import resolveTenant from "../middleware/resolveTenant.js";
 import authenticate from "../middleware/authenticate.js";
 import { getTenantModels } from "../db/tenantConnection.js";
 
 const router = Router();
 
-// GET /api/projects
+// GET all projects
 router.get("/", resolveTenant, authenticate, async (req, res, next) => {
   try {
     const { Project } = getTenantModels(req.tenant.databaseName);
@@ -21,6 +22,42 @@ router.get("/", resolveTenant, authenticate, async (req, res, next) => {
         owner: p.owner,
         dueDate: p.dueDate,
       })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET individual project
+router.get("/:id", resolveTenant, authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid project ID",
+      });
+    }
+
+    const { Project } = getTenantModels(req.tenant.databaseName);
+    const project = await Project.findById(req.params.id).lean();
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      project: {
+        id: project._id,
+        name: project.name,
+        status: project.status,
+        progress: project.progress,
+        owner: project.owner,
+        dueDate: project.dueDate,
+      },
     });
   } catch (err) {
     next(err);
