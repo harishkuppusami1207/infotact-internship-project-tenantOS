@@ -2,8 +2,12 @@
 const master = db.getSiblingDB("tenant_master");
 
 master.createCollection("companies");   // ignored if it already exists
-master.companies.createIndex({ subdomain: 1 }, { unique: true, name: "unique_subdomain" });
-master.companies.createIndex({ databaseName: 1 }, { unique: true, name: "unique_database_name" }); // Week 2: one database per company
+// The app may already have made these indexes under another name, so check by field
+[["subdomain", "unique_subdomain"], ["databaseName", "unique_database_name"]].forEach(([field, name]) => {
+  if (!master.companies.getIndexes().some((i) => i.key[field])) {
+    master.companies.createIndex({ [field]: 1 }, { unique: true, name });
+  }
+});
 
 const companies = [
   {
@@ -17,7 +21,8 @@ const companies = [
 ];
 
 companies.forEach((c) => {
-  master.companies.updateOne({ subdomain: c.subdomain }, { $set: c }, { upsert: true });
+  master.companies.updateOne({ subdomain: c.subdomain }, { $setOnInsert: c }, { upsert: true });
+  master.companies.updateOne({ subdomain: c.subdomain, branding: { $exists: false } }, { $set: { branding: c.branding } });
 });
 
 print("Seed complete. Companies in master DB:");
