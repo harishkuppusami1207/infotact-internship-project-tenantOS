@@ -2,12 +2,13 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import resolveTenant from "../middleware/resolveTenant.js";
 import authenticate from "../middleware/authenticate.js";
+import requirePermission from "../middleware/requirePermission.js";
 import { getTenantModels } from "../db/tenantConnection.js";
 
 const router = Router();
 
 // GET all projects
-router.get("/", resolveTenant, authenticate, async (req, res, next) => {
+router.get("/", resolveTenant, authenticate, requirePermission("projects:read"), async (req, res, next) => {
   try {
     const { Project } = getTenantModels(req.tenant.databaseName);
     const projects = await Project.find().sort({ dueDate: 1 }).lean();
@@ -29,7 +30,7 @@ router.get("/", resolveTenant, authenticate, async (req, res, next) => {
 });
 
 // GET individual project
-router.get("/:id", resolveTenant, authenticate, async (req, res, next) => {
+router.get("/:id", resolveTenant, authenticate, requirePermission("projects:read"), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({
@@ -65,3 +66,4 @@ router.get("/:id", resolveTenant, authenticate, async (req, res, next) => {
 });
 
 export default router;
+
